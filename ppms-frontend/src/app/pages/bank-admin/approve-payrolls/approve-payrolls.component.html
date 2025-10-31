@@ -1,0 +1,111 @@
+<div class="container py-4">
+  <h2 class="mb-4">Approve Payroll Runs</h2>
+
+  <div *ngIf="message" class="alert" [ngClass]="{'alert-success': messageType === 'success', 'alert-danger': messageType === 'danger'}">
+    {{ message }}
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="mb-3">
+        <label for="organizationSelect" class="form-label">Select an Organization to View Pending Payrolls</label>
+        <div *ngIf="isLoadingOrgs" class="text-muted">Loading organizations...</div>
+        <select *ngIf="!isLoadingOrgs" id="organizationSelect" class="form-select" (change)="onOrgSelect($event)">
+          <option value="">-- Please Select --</option>
+          <option *ngFor="let org of organizations" [value]="org.id">{{ org.orgName }}</option>
+        </select>
+      </div>
+
+      <hr *ngIf="selectedOrgId">
+
+      <div *ngIf="isLoadingPayrolls" class="text-center my-3">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+
+      <div *ngIf="!isLoadingPayrolls && selectedOrgId && pendingPayrolls.length === 0" class="alert alert-info mt-3">
+        This organization has no payrolls awaiting approval.
+      </div>
+
+      <div *ngIf="!isLoadingPayrolls && pendingPayrolls.length > 0" class="table-responsive mt-3">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Batch Name</th>
+              <th>Month/Year</th>
+              <th># of Employees</th>
+              <th>Total Amount</th>
+              <th class="text-center">Details</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let payroll of pendingPayrolls">
+              <td>{{ payroll.batchName }}</td>
+              <td>{{ payroll.batchMonth }}</td>
+              <td>{{ payroll.batchSize }}</td>
+              <td>{{ calculateTotalAmount(payroll.entries) | currency:'INR' }}</td>
+
+              
+              <td class="text-center">
+                <button class="btn btn-sm btn-outline-info" 
+                        (click)="viewEntries(payroll)" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#entriesModal">
+                  View Entries
+                </button>
+              </td>
+
+           
+              <td class="text-center">
+                <ng-container *ngIf="payroll.status === 'INITIATED' || payroll.status === 'PENDING_BANK_APPROVAL'">
+                  <button class="btn btn-sm btn-success me-2" (click)="approve(payroll.payrollRunId)">Approve</button>
+                  <button class="btn btn-sm btn-danger" (click)="reject(payroll.payrollRunId)">Reject</button>
+                </ng-container>
+                <span *ngIf="payroll.status === 'APPROVED'" class="badge bg-success">Approved</span>
+                <span *ngIf="payroll.status === 'REJECTED'" class="badge bg-danger">Rejected</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="entriesModal" tabindex="-1" aria-labelledby="entriesModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="entriesModalLabel">Entries for {{ selectedPayroll?.batchName }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table table-sm" *ngIf="selectedPayroll">
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Hours</th>
+              <th>Gross Salary</th>
+              <th>Bonus</th>
+              <th>Deductions</th>
+              <th>Net Salary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let entry of selectedPayroll.entries">
+              <td>{{ entry.empName }}</td>
+              <td>{{ entry.workingHours }}</td>
+              <td>{{ entry.grossSalary | currency:'INR' }}</td>
+              <td>{{ entry.bonus | currency:'INR' }}</td>
+              <td>{{ entry.deductions | currency:'INR' }}</td>
+              <td><strong>{{ entry.netSalary | currency:'INR' }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

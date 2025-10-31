@@ -1,0 +1,77 @@
+<div class="row justify-content-center mt-4">
+  
+  <div class="col-md-5 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h3 class="card-title text-center mb-4">Raise a Payroll Concern</h3>
+        
+        <div *ngIf="message" class="alert" [ngClass]="{'alert-success': messageType === 'success', 'alert-danger': messageType === 'danger'}">
+          {{ message }}
+        </div>
+
+        <form [formGroup]="concernForm" (ngSubmit)="onSubmit()">
+          <div class="mb-3">
+            <label for="payrollMonth" class="form-label">Select Payroll Month</label>
+            <input type="month" id="payrollMonth" formControlName="payrollMonth" class="form-control">
+          </div>
+
+          <div class="mb-3">
+            <label for="message" class="form-label">Describe Your Concern</label>
+            <textarea id="message" formControlName="message" class="form-control" rows="5" 
+                      placeholder="Please provide details about the issue. For example: 'My bonus was not included' or 'The tax deduction seems incorrect'." 
+                      [ngClass]="{ 'is-invalid': concernForm.controls['message'].touched && concernForm.controls['message'].errors }"></textarea>
+            <div *ngIf="concernForm.controls['message'].touched && concernForm.controls['message'].errors" class="invalid-feedback">
+              <div *ngIf="concernForm.controls['message'].errors['required']">A message is required.</div>
+              <div *ngIf="concernForm.controls['message'].errors['minlength']">Please provide more detail (at least 10 characters).</div>
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary" [disabled]="isSubmitting || concernForm.invalid">
+              <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+              Submit Concern
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="col-md-7 col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h4 class="card-title mb-3">Your Concern History</h4>
+
+        <div *ngIf="isLoadingHistory" class="text-center">
+          <div class="spinner-border text-primary" role="status"></div>
+        </div>
+
+        <div *ngIf="!isLoadingHistory && concernHistory.length === 0" class="alert alert-info">
+          You have not raised any concerns yet.
+        </div>
+
+        <div *ngIf="!isLoadingHistory && concernHistory.length > 0" class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Date Raised</th>
+                <th>Your Message</th>
+                <th>Status</th>
+                <th>Admin Response</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let concern of concernHistory">
+                <td>{{ concern.createdAt | date:'medium' }}</td>
+                <td>{{ concern.concernMessage }}</td>
+                <td><span [class]="getStatusClass(concern.status)">{{ concern.status | titlecase }}</span></td>
+                <td>{{ concern.resolutionDetails || 'Pending Review' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

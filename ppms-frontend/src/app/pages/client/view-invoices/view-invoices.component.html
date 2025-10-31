@@ -1,0 +1,56 @@
+<div class="container py-4">
+  <h2 class="mb-4">My Invoices</h2>
+
+  <div *ngIf="message" class="alert" [ngClass]="{'alert-success': messageType === 'success', 'alert-danger': messageType === 'danger'}">
+    {{ message }}
+  </div>
+
+  <div *ngIf="isLoading" class="text-center">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+  
+  <div *ngIf="!isLoading && invoices.length === 0" class="alert alert-info">
+    You have no invoices at this time.
+  </div>
+
+  <div *ngIf="!isLoading && invoices.length > 0" class="card shadow-sm">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <!-- <th>Invoice ID</th> -->
+              <th>Project</th>
+              <th>Amount</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let invoice of invoices">
+              <!-- <td>#{{ invoice.invoiceId }}</td> -->
+              <td>{{ invoice.projectName }}</td>
+              <td><strong>{{ invoice.amount | currency:'INR' }}</strong></td>
+              <td>{{ invoice.dueDate | date:'mediumDate' }}</td>
+              <td>
+                <span [class]="getStatusClass(invoice.status)">{{ invoice.status | titlecase }}</span>
+              </td>
+              <td class="text-center">
+                <ng-container *ngIf="invoice.status?.toUpperCase() === 'PENDING'">
+                  <button class="btn btn-sm btn-success me-2" (click)="approveInvoice(invoice.invoiceId)">Pay Now</button>
+                  <button class="btn btn-sm btn-danger" (click)="rejectInvoice(invoice.invoiceId)">Reject</button>
+                </ng-container>
+                <span *ngIf="invoice.status?.toUpperCase() !== 'PENDING'" class="text-muted fst-italic">
+                  No actions available
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

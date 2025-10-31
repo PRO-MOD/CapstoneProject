@@ -1,0 +1,59 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Approve Vendor Payments</h2>
+    <button class="btn btn-secondary" (click)="loadPendingPayments()" [disabled]="isLoading">
+      <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+      Refresh List
+    </button>
+  </div>
+
+  <div *ngIf="message" class="alert" [ngClass]="{'alert-success': messageType === 'success', 'alert-danger': messageType === 'danger'}">
+    {{ message }}
+  </div>
+
+  <div *ngIf="isLoading" class="text-center">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && pendingPayments.length === 0" class="alert alert-info">
+    There are no new vendor payments awaiting final bank approval.
+  </div>
+
+  <div *ngIf="!isLoading && pendingPayments.length > 0" class="card shadow-sm">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Organization</th>
+              <th>Vendor ID</th>
+              <th>Service/Product</th>
+              <th>Amount</th>
+              <th>Due Date</th>
+              <!-- <th>Invoice</th> -->
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let payment of pendingPayments">
+              <td>{{ getOrgName(payment.orgId) }}</td>
+              <td>{{ payment.vendorId }}</td>
+              <td>{{ payment.serviceDescription }}</td>
+              <td>{{ payment.amount | currency:'INR' }}</td>
+              <td>{{ payment.dueDate | date:'mediumDate' }}</td>
+              <!-- <td>
+                <a [href]="payment.invoiceUrl" target="_blank" class="btn btn-sm btn-outline-secondary">View Invoice</a>
+              </td> -->
+              <td class="text-center">
+                <button class="btn btn-sm btn-success me-2" (click)="approve(payment.vendorPaymentId)">Approve & Pay</button>
+                <button class="btn btn-sm btn-danger" (click)="reject(payment.vendorPaymentId)">Reject</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

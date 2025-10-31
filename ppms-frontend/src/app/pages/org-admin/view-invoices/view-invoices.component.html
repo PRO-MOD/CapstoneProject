@@ -1,0 +1,126 @@
+<div class="container py-4">
+  <h2 class="mb-4">Manage Client Invoices</h2>
+
+  <div *ngIf="message" class="alert" 
+       [ngClass]="{
+         'alert-success': messageType === 'success', 
+         'alert-danger': messageType === 'danger',
+         'alert-warning': messageType === 'warning'
+       }">
+    {{ message }}
+  </div>
+
+  <div class="row">
+    <!-- LEFT COLUMN: CREATE NEW INVOICE -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h5 class="card-title">Create New Invoice</h5>
+
+          <div *ngIf="isLoadingClients" class="text-muted small">Loading clients...</div>
+
+          <form [formGroup]="invoiceForm" (ngSubmit)="onSubmit()" *ngIf="!isLoadingClients" novalidate>
+            
+            <div class="mb-3">
+              <label class="form-label">Client</label>
+              <select formControlName="clientId" class="form-select" 
+                      [class.is-invalid]="invoiceForm.get('clientId')?.invalid && invoiceForm.get('clientId')?.touched">
+                <option value="">Select a Client...</option>
+                <option *ngFor="let client of clients" [value]="client.clientId">
+                  {{ client.clientName }}
+                </option>
+              </select>
+              <div class="invalid-feedback">Client selection is required.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Project Name</label>
+              <input type="text" formControlName="projectName" class="form-control" 
+                     [class.is-invalid]="invoiceForm.get('projectName')?.invalid && invoiceForm.get('projectName')?.touched">
+              <div class="invalid-feedback">Project name must be 3–50 characters.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Amount</label>
+              <input type="number" formControlName="amount" class="form-control"
+                     [class.is-invalid]="invoiceForm.get('amount')?.invalid && invoiceForm.get('amount')?.touched">
+              <div class="invalid-feedback">Amount must be greater than ₹0.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Due Date</label>
+              <!-- FIX 1: Add [min] and show custom validation messages -->
+              <input type="date" formControlName="dueDate" class="form-control" [min]="minDate"
+                     [ngClass]="{ 'is-invalid': invoiceForm.controls['dueDate'].touched && invoiceForm.controls['dueDate'].errors }">
+
+              <!-- FIX 2: Custom error messages -->
+              <div *ngIf="invoiceForm.controls['dueDate'].touched && invoiceForm.controls['dueDate'].errors" class="invalid-feedback">
+                <div *ngIf="invoiceForm.controls['dueDate'].errors?.['required']">A due date is required.</div>
+                <div *ngIf="invoiceForm.controls['dueDate'].errors?.['pastDate']">Due date cannot be in the past.</div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Description <span class="text-muted">(Optional)</span></label>
+              <textarea formControlName="description" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Document Link (Optional)</label>
+              <input type="text" formControlName="documentUrl" class="form-control"
+                     [class.is-invalid]="invoiceForm.get('documentUrl')?.invalid && invoiceForm.get('documentUrl')?.touched">
+              <div class="invalid-feedback">Enter a valid URL starting with http or https.</div>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary" [disabled]="isSubmitting || invoiceForm.invalid">
+                <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+                Create & Send Invoice
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: INVOICE HISTORY -->
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Invoice History</h5>
+
+          <div *ngIf="isLoadingInvoices" class="text-center py-3">
+            <div class="spinner-border"></div>
+          </div>
+
+          <div *ngIf="!isLoadingInvoices && invoices.length === 0" class="alert alert-info">
+            No invoices found.
+          </div>
+
+          <div *ngIf="!isLoadingInvoices && invoices.length > 0" class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Client</th>
+                  <th>Project</th>
+                  <th>Amount</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let invoice of invoices">
+                  <td>{{ invoice.clientName }}</td>
+                  <td>{{ invoice.projectName }}</td>
+                  <td>{{ invoice.amount | currency:'INR' }}</td>
+                  <td>{{ invoice.dueDate | date:'mediumDate' }}</td>
+                  <td><span [class]="getStatusClass(invoice.status)">{{ invoice.status | titlecase }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

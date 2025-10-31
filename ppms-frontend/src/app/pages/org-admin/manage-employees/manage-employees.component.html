@@ -1,0 +1,102 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Manage Employees</h2>
+    <button class="btn btn-secondary" (click)="loadEmployees()" [disabled]="isLoadingEmployees">
+        <span *ngIf="isLoadingEmployees" class="spinner-border spinner-border-sm me-2"></span>
+        Refresh List
+    </button>
+  </div>
+
+  <div *ngIf="message" class="alert" [ngClass]="{'alert-success': messageType === 'success', 'alert-danger': messageType === 'danger', 'alert-info': messageType === 'info'}">
+  
+    <div [innerHTML]="message"></div>
+  </div>
+
+  <div class="row">
+   
+    <div class="col-lg-5">
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Onboard Single Employee</h5>
+            
+            <div *ngIf="isLoadingLists" class="text-muted small">Loading departments and roles...</div>
+            <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" *ngIf="!isLoadingLists">
+                <div class="row">
+                  <div class="col-md-6 mb-3"><label class="form-label">Full Name</label><input type="text" formControlName="name" class="form-control" required></div>
+                  <div class="col-md-6 mb-3"><label class="form-label">Email</label><input type="email" formControlName="email" class="form-control" required></div>
+                  <div class="col-md-6 mb-3"><label class="form-label">Phone</label><input type="text" formControlName="phone" class="form-control" placeholder="+91XXXXXXXXXX" required></div>
+                  <div class="col-md-6 mb-3"><label class="form-label">Joining Date</label><input type="date" formControlName="joiningDate" class="form-control" required></div>
+                  <div class="col-md-6 mb-3"><label class="form-label">Department</label><select formControlName="deptId" class="form-select" required><option value="">Select...</option><option *ngFor="let dept of departments" [value]="dept.deptId">{{ dept.deptName }}</option></select></div>
+                  <div class="col-md-6 mb-3"><label class="form-label">Role</label><select formControlName="orgRoleId" class="form-select" required><option value="">Select...</option><option *ngFor="let role of roles" [value]="role.orgRoleId">{{ role.orgRoleName }}</option></select></div>
+                  <div class="col-md-6 mb-3"><label class="form-label">Password</label><input type="password" formControlName="password" class="form-control" required></div>
+                  <div class="col-md-6 mb-3"><label class="form-label">KYC Document</label><input type="file" (change)="onFileChange($event)" class="form-control" accept=".pdf" required></div>
+                </div>
+                <div class="d-grid"><button type="submit" class="btn btn-primary" [disabled]="isSubmitting || employeeForm.invalid"><span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>Onboard Employee</button></div>
+            </form>
+        </div>
+      </div>
+      
+     
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Bulk Onboard Employees</h5>
+            <!-- <p class="card-text small text-muted">Upload a CSV file with employee data and a ZIP file with their corresponding KYC documents.</p>
+            <a href="/assets/employee_template.csv" download="employee_template.csv" class="btn btn-sm btn-outline-secondary mb-3">Download CSV Template</a> -->
+
+            <form [formGroup]="bulkUploadForm" (ngSubmit)="onBulkSubmit()">
+                <div class="mb-3">
+                    <label for="csvFile" class="form-label">Step 1: Upload CSV File</label>
+                    <input type="file" id="csvFile" (change)="onCsvFileChange($event)" class="form-control" accept=".csv" required>
+                </div>
+                <div class="mb-3">
+                    <label for="zipFile" class="form-label">Step 2: Upload ZIP File of KYC Docs</label>
+                    <input type="file" id="zipFile" (change)="onZipFileChange($event)" class="form-control" accept=".zip" required>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-info" [disabled]="isBulkSubmitting || bulkUploadForm.invalid">
+                        <span *ngIf="isBulkSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+                        Upload and Process Batch
+                    </button>
+                </div>
+            </form>
+        </div>
+      </div>
+    </div>
+
+   
+    <div class="col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Employee Roster</h5>
+          <div *ngIf="isLoadingEmployees" class="text-center"><div class="spinner-border text-primary"></div></div>
+          <div *ngIf="!isLoadingEmployees && employees.length === 0" class="alert alert-info">No employees added yet.</div>
+          <div *ngIf="!isLoadingEmployees && employees.length > 0" class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>KYC Status</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let emp of employees">
+                  <td>{{ emp.name }}</td>
+                  <td>{{ emp.email }}</td>
+                  <td>
+                    <span [class]="getKycStatusClass(emp.kycStatus)">{{ emp.kycStatus | titlecase }}</span>
+                  </td>
+                  <td class="text-end">
+                 
+                    <button class="btn btn-sm btn-outline-danger" (click)="deleteEmployee(emp.empId, emp.name)">Delete</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

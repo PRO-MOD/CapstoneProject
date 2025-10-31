@@ -1,0 +1,59 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Approve Organizations (KYC)</h2>
+    <button class="btn btn-secondary" (click)="loadPendingOrganizations()" [disabled]="isLoading">
+      <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+      Refresh List
+    </button>
+  </div>
+
+  <div *ngIf="message" class="alert" [ngClass]="{'alert-success': messageType === 'success', 'alert-danger': messageType === 'danger'}">
+    {{ message }}
+  </div>
+
+  <div *ngIf="isLoading" class="text-center">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && pendingOrgs.length === 0" class="alert alert-info">
+    There are no new organizations awaiting KYC approval at this time.
+  </div>
+
+  <div *ngIf="!isLoading && pendingOrgs.length > 0" class="card shadow-sm">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Organization Name</th>
+              <th>Admin Email</th>
+              <th>KYC Document</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let org of pendingOrgs">
+              <td>{{ org.orgName }}</td>
+              <td>{{ org.email }}</td>
+              <td>
+                <a [href]="org.kycDocumentUrl" target="_blank" class="btn btn-sm btn-outline-secondary">
+                  View Document
+                </a>
+              </td>
+              <td class="text-center">
+                <ng-container *ngIf="org.status === 'UPLOADED'">
+                    <button class="btn btn-sm btn-success me-2" (click)="approve(org.id)">Approve</button>
+                    <button class="btn btn-sm btn-danger" (click)="reject(org.id)">Reject</button>
+                </ng-container>
+                <span *ngIf="org.status === 'APPROVED'" class="badge bg-success">Approved</span>
+                <span *ngIf="org.status === 'REJECTED'" class="badge bg-danger">Rejected</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

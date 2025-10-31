@@ -1,0 +1,157 @@
+<div class="container py-4">
+  <h2 class="mb-4">Manage Clients</h2>
+
+  
+  <div *ngIf="message" class="alert" [ngClass]="{
+      'alert-success': messageType === 'success',
+      'alert-danger': messageType === 'danger'
+    }">
+    {{ message }}
+  </div>
+
+ 
+  <div class="row">
+    
+    <div class="col-lg-4 col-md-5 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Register New Client</h5>
+
+          <form [formGroup]="clientForm" (ngSubmit)="onSubmit()">
+           
+            <div class="mb-3">
+              <label class="form-label">Client Name</label>
+              <input type="text" formControlName="clientName" class="form-control"
+                     [class.is-invalid]="(f['clientName'].touched || f['clientName'].dirty) && f['clientName'].invalid">
+              <div class="invalid-feedback" *ngIf="f['clientName'].errors?.['required']">
+                Client name is required.
+              </div>
+              <div class="invalid-feedback" *ngIf="f['clientName'].errors?.['minlength']">
+                Minimum 3 characters required.
+              </div>
+            </div>
+
+            
+            <div class="mb-3">
+              <label class="form-label">Contact Person</label>
+              <input type="text" formControlName="contactPerson" class="form-control"
+                     [class.is-invalid]="(f['contactPerson'].touched || f['contactPerson'].dirty) && f['contactPerson'].invalid">
+              <div class="invalid-feedback" *ngIf="f['contactPerson'].errors?.['required']">
+                Contact person is required.
+              </div>
+              <div class="invalid-feedback" *ngIf="f['contactPerson'].errors?.['pattern']">
+                Only alphabets allowed.
+              </div>
+            </div>
+
+         
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" formControlName="email" class="form-control"
+                     [class.is-invalid]="(f['email'].touched || f['email'].dirty) && f['email'].invalid">
+              <div class="invalid-feedback" *ngIf="f['email'].errors?.['required']">
+                Email is required.
+              </div>
+              <div class="invalid-feedback" *ngIf="f['email'].errors?.['email']">
+                Invalid email format.
+              </div>
+            </div>
+
+         
+            <div class="mb-3">
+              <label class="form-label">Phone</label>
+              <input type="text" formControlName="phoneNumber" class="form-control"
+                     [class.is-invalid]="(f['phoneNumber'].touched || f['phoneNumber'].dirty) && f['phoneNumber'].invalid">
+              <div class="invalid-feedback" *ngIf="f['phoneNumber'].errors?.['required']">
+                Phone number is required.
+              </div>
+              <div class="invalid-feedback" *ngIf="f['phoneNumber'].errors?.['pattern']">
+                Must be Indian phone number.
+              </div>
+            </div>
+
+          
+            <div class="mb-3">
+              <label class="form-label">Address</label>
+              <input type="text" formControlName="address" class="form-control"
+                     [class.is-invalid]="(f['address'].touched || f['address'].dirty) && f['address'].invalid">
+              <div class="invalid-feedback" *ngIf="f['address'].errors?.['required']">
+                Address is required.
+              </div>
+              <div class="invalid-feedback" *ngIf="f['address'].errors?.['minlength']">
+                Too short.
+              </div>
+            </div>
+
+          
+            <div class="mb-3">
+              <label class="form-label">Portal Password</label>
+              <input type="password" formControlName="password" class="form-control"
+                     [class.is-invalid]="(f['password'].touched || f['password'].dirty) && f['password'].invalid">
+              <div class="invalid-feedback" *ngIf="f['password'].errors?.['required']">
+                Password is required.
+              </div>
+              <div class="invalid-feedback" *ngIf="f['password'].errors?.['minlength']">
+                Minimum 6 characters required.
+              </div>
+            </div>
+
+           
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary"
+                      [disabled]="isSubmitting || clientForm.invalid">
+                <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+                Register Client
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+   
+    <div class="col-lg-8 col-md-7">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Registered Clients</h5>
+
+          <div *ngIf="isLoading" class="text-center my-3">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+
+          <div *ngIf="!isLoading && clients.length === 0" class="alert alert-info">
+            No clients found.
+          </div>
+
+          <div *ngIf="!isLoading && clients.length > 0" class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Name</th>
+                  <th>Contact</th>
+                  <th>Email</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let client of clients">
+                  <td>{{ client.clientName }}</td>
+                  <td>{{ client.contactPerson }}</td>
+                  <td>{{ client.email }}</td>
+                  <td>
+                    <button class="btn btn-sm btn-danger" (click)="deleteClient(client.clientId)">
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

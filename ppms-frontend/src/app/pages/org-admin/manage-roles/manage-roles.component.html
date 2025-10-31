@@ -1,0 +1,150 @@
+<div class="container py-4">
+  <h2 class="mb-4">Manage Roles and Salary Structures</h2>
+
+ 
+  <div *ngIf="message" class="alert"
+       [ngClass]="{'alert-success': messageType === 'success', 'alert-danger': messageType === 'danger'}">
+    {{ message }}
+  </div>
+
+  <div class="row">
+ 
+    <div class="col-lg-5">
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h5 class="card-title">Create New Role</h5>
+          <form [formGroup]="roleForm" (ngSubmit)="onSubmit()" novalidate>
+
+            
+            <div class="mb-3">
+              <label for="orgRoleName" class="form-label">Role Name</label>
+              <input type="text" id="orgRoleName" formControlName="orgRoleName"
+                     class="form-control"
+                     [ngClass]="{'is-invalid': (f['orgRoleName'].touched || f['orgRoleName'].dirty) && f['orgRoleName'].errors}">
+              <div *ngIf="(f['orgRoleName'].touched || f['orgRoleName'].dirty) && f['orgRoleName'].errors" class="invalid-feedback">
+                <div *ngIf="f['orgRoleName'].errors?.['required']">Role name is required.</div>
+              </div>
+            </div>
+
+            <h6>Salary Structure (Monthly)</h6>
+            <div class="row">
+              
+             
+              <div class="col-md-6 mb-3">
+                <label for="basicSalary" class="form-label">Basic Salary</label>
+                <input type="number" id="basicSalary" formControlName="basicSalary"
+                       class="form-control"
+                       [ngClass]="{'is-invalid': (f['basicSalary'].touched || f['basicSalary'].dirty) && f['basicSalary'].errors}">
+                <div *ngIf="(f['basicSalary'].touched || f['basicSalary'].dirty) && f['basicSalary'].errors" class="invalid-feedback">
+                  <div *ngIf="f['basicSalary'].errors?.['required']">Basic salary is required.</div>
+                  <div *ngIf="f['basicSalary'].errors?.['min']">Cannot be negative.</div>
+                </div>
+              </div>
+
+              
+              <div class="col-md-6 mb-3">
+                <label for="hra" class="form-label">HRA</label>
+                <input type="number" id="hra" formControlName="hra"
+                       class="form-control"
+                       [ngClass]="{'is-invalid': (f['hra'].touched || f['hra'].dirty) && f['hra'].errors}">
+                <div *ngIf="(f['hra'].touched || f['hra'].dirty) && f['hra'].errors" class="invalid-feedback">
+                  <div *ngIf="f['hra'].errors?.['required']">HRA is required.</div>
+                  <div *ngIf="f['hra'].errors?.['min']">Cannot be negative.</div>
+                </div>
+              </div>
+
+             
+              <div class="col-md-6 mb-3">
+                <label for="da" class="form-label">DA</label>
+                <input type="number" id="da" formControlName="da"
+                       class="form-control"
+                       [ngClass]="{'is-invalid': (f['da'].touched || f['da'].dirty) && f['da'].errors}">
+                <div *ngIf="(f['da'].touched || f['da'].dirty) && f['da'].errors" class="invalid-feedback">
+                  <div *ngIf="f['da'].errors?.['required']">DA is required.</div>
+                  <div *ngIf="f['da'].errors?.['min']">Cannot be negative.</div>
+                </div>
+              </div>
+
+              
+              <div class="col-md-6 mb-3">
+                <label for="pf" class="form-label">PF (Deduction)</label>
+                <input type="number" id="pf" formControlName="pf"
+                       class="form-control"
+                       [ngClass]="{'is-invalid': (f['pf'].touched || f['pf'].dirty) && f['pf'].errors}">
+                <div *ngIf="(f['pf'].touched || f['pf'].dirty) && f['pf'].errors" class="invalid-feedback">
+                  <div *ngIf="f['pf'].errors?.['required']">PF is required.</div>
+                  <div *ngIf="f['pf'].errors?.['min']">Cannot be negative.</div>
+                </div>
+              </div>
+
+              
+              <div class="col-md-6 mb-3">
+                <label for="otherAllowances" class="form-label">Other Allowances</label>
+                <input type="number" id="otherAllowances" formControlName="otherAllowances"
+                       class="form-control"
+                       [ngClass]="{'is-invalid': (f['otherAllowances'].touched || f['otherAllowances'].dirty) && f['otherAllowances'].errors}">
+                <div *ngIf="(f['otherAllowances'].touched || f['otherAllowances'].dirty) && f['otherAllowances'].errors" class="invalid-feedback">
+                  <div *ngIf="f['otherAllowances'].errors?.['required']">Other allowances are required.</div>
+                  <div *ngIf="f['otherAllowances'].errors?.['min']">Cannot be negative.</div>
+                </div>
+              </div>
+            </div>
+
+           
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+                <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+                Create Role
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Existing Roles</h5>
+
+          <div *ngIf="isLoading" class="text-center my-3">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+
+          <div *ngIf="!isLoading && roles.length === 0" class="alert alert-info">
+            No roles found. Please create one.
+          </div>
+
+          <div *ngIf="!isLoading && roles.length > 0" class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Role Name</th>
+                  <th>Basic Salary</th>
+                  <th>Net Salary (Approx)</th>
+                  <th class="text-end">Action</th> 
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let role of roles">
+                  <td><strong>{{ role.orgRoleName }}</strong></td>
+                  <td>{{ role.basicSalary | currency:'INR' }}</td>
+                  <td>{{ calculateNetSalary(role) | currency:'INR' }}</td>
+                  <td class="text-end">
+                   
+                    <button class="btn btn-sm btn-outline-danger" (click)="deleteRole(role.orgRoleId, role.orgRoleName)">
+                        Delete
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

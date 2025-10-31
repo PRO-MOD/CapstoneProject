@@ -1,0 +1,48 @@
+
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Edit Payroll Batch: {{ payrollRun?.batchName }}</h2>
+        <a routerLink="/org-admin/payroll" class="btn btn-outline-secondary">Back to Payroll Center</a>
+    </div>
+
+  <div *ngIf="message" class="alert" [ngClass]="{'alert-success': messageType === 'success', 'alert-danger': messageType === 'danger'}">
+    {{ message }}
+  </div>
+
+  <div *ngIf="isLoading" class="text-center">
+    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+  </div>
+
+  <div *ngIf="!isLoading && payrollRun" class="card shadow-sm">
+    <div class="card-body">
+      <p class="text-muted">Adjustments made here are optional. Any unsaved changes will not affect the payroll run. The batch is already submitted for bank approval and these edits can be made until it is processed.</p>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Working Hours</th>
+              <th>Bonus</th>
+              <th>Deductions</th>
+              <th>Net Salary (Calculated)</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let entry of payrollRun.entries">
+              <td>{{ entry.empName }}</td>
+              <td><input type="number" class="form-control form-control-sm" [(ngModel)]="entry.workingHours"></td>
+              <td><input type="number" class="form-control form-control-sm" [(ngModel)]="entry.bonus"></td>
+              <td><input type="number" class="form-control form-control-sm" [(ngModel)]="entry.deductions"></td>
+              <td><strong>{{ entry.netSalary | currency:'INR' }}</strong></td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-primary" (click)="updateEntry(entry)">Save Update</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

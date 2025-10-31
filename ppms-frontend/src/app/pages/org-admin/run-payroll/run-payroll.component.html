@@ -1,0 +1,144 @@
+<div class="container py-4">
+  <h2 class="mb-4">Payroll Center</h2>
+
+  <div *ngIf="message" class="alert" [ngClass]="{'alert-success': messageType === 'success', 'alert-danger': messageType === 'danger', 'alert-info': messageType === 'info'}">
+    <div [innerHTML]="message"></div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-5">
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h5 class="card-title">Initiate New Payroll Run</h5>
+          <form [formGroup]="payrollForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label for="batchName" class="form-label">Batch Name</label>
+              <input type="text" id="batchName" formControlName="batchName" class="form-control" placeholder="e.g., October 2025 Salaries">
+            </div>
+            <div class="mb-3">
+              <label for="batchMonth" class="form-label">Payroll Month</label>
+              <input type="month" id="batchMonth" formControlName="batchMonth" class="form-control">
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4">
+              <h6 class="mb-0">Select Employees</h6>
+              <span class="badge bg-primary rounded-pill">{{ selectedEmployeeCount }} Selected</span>
+            </div>
+            
+            <div *ngIf="isLoadingEmployees" class="text-muted small my-2">Loading employees...</div>
+            <div *ngIf="!isLoadingEmployees && allApprovedEmployees.length === 0" class="alert alert-warning small mt-2">
+              No employees with approved KYC found. You cannot run payroll.
+            </div>
+
+            <div class="employee-list-container mt-2 mb-3" *ngIf="!isLoadingEmployees && allApprovedEmployees.length > 0">
+              
+              <!-- ✅ Control Buttons -->
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="form-check fw-bold">
+                  <input class="form-check-input" type="checkbox" id="selectAll" (change)="toggleSelectAll($event)">
+                  <label class="form-check-label" for="selectAll">
+                    Select All / Deselect All (Available)
+                  </label>
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm" (click)="selectFirstTen()">Select First 10</button>
+              </div>
+
+              <!-- Loop over ALL approved employees -->
+              <div *ngFor="let emp of availableEmployees" class="form-check">
+                <input class="form-check-input" type="checkbox" 
+                       [value]="emp.empId" 
+                       (change)="onCheckboxChange($event)" 
+                       [disabled]="isEmployeeProcessed(emp.empId)"
+                       [checked]="isEmployeeSelected(emp.empId)"
+                       [id]="'emp_'+emp.empId">
+                <label class="form-check-label" [for]="'emp_'+emp.empId" [class.text-muted]="isEmployeeProcessed(emp.empId)">
+                  {{ emp.name }}
+                  <span *ngIf="isEmployeeProcessed(emp.empId)" class="badge bg-light text-dark ms-2">Paid this month</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-success" [disabled]="isSubmitting || payrollForm.invalid">
+                <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+                Create Batch
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+   
+    <div class="col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Payroll History</h5>
+
+          <div *ngIf="isLoadingRuns" class="text-center my-3">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+
+          <div *ngIf="!isLoadingRuns && pastPayrollRuns.length === 0" class="alert alert-info">
+            No payroll runs have been initiated yet.
+          </div>
+
+          <div *ngIf="!isLoadingRuns && pastPayrollRuns.length > 0" class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Batch Name</th>
+                  <th>Month</th>
+                  <th>Status</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let run of pastPayrollRuns">
+                  <td>{{ run.batchName }}</td>
+                  <td>{{ run.batchMonth }}</td>
+                  <td>
+                    <span [class]="getStatusClass(run.status)">
+                      {{ run.status | titlecase }}
+                    </span>
+                    <i *ngIf="run.status === 'REJECTED' && run.rejectionReason" 
+                       class="bi bi-info-circle-fill ms-2 text-danger"
+                       [title]="run.rejectionReason"
+                       data-bs-toggle="tooltip"
+                       data-bs-placement="top">
+                    </i>
+                  </td>
+                  <td class="text-end">
+                    <a *ngIf="run.status === 'INITIATED'"
+                      [routerLink]="['/org-admin/payroll/edit', run.payrollRunId]"
+                      class="btn btn-sm btn-secondary">
+                      Edit Entries
+                    </a>
+                    <span *ngIf="run.status !== 'INITIATED'" class="text-muted fst-italic">
+                      Locked
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .employee-list-container {
+    max-height: 250px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    padding: 1rem;
+    border-radius: .3rem;
+    background-color: #fff;
+  }
+  .bi-info-circle-fill {
+      cursor: help;
+  }
+</style>

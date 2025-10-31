@@ -1,0 +1,61 @@
+<div class="row justify-content-center mt-4">
+  <div class="col-md-8 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h3 class="card-title text-center mb-4">Request a New Payment</h3>
+        
+        <div *ngIf="message" class="alert" [ngClass]="{'alert-success': messageType === 'success', 'alert-danger': messageType === 'danger'}">
+          {{ message }}
+        </div>
+
+        <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()">
+          <div class="mb-3">
+            <label for="amount" class="form-label">Amount (INR)</label>
+            <input type="number" id="amount" formControlName="amount" class="form-control" 
+                   [ngClass]="{ 'is-invalid': f['amount'].touched && f['amount'].errors }">
+            <div *ngIf="f['amount'].touched && f['amount'].errors" class="invalid-feedback">
+              A valid amount is required.
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="dueDate" class="form-label">Due Date</label>
+            <!-- FIX 1: Add the [min] attribute -->
+            <input type="date" id="dueDate" formControlName="dueDate" class="form-control" [min]="minDate"
+                   [ngClass]="{ 'is-invalid': f['dueDate'].touched && f['dueDate'].errors }">
+            <!-- FIX 2: Add specific error messages -->
+            <div *ngIf="f['dueDate'].touched && f['dueDate'].errors" class="invalid-feedback">
+              <div *ngIf="f['dueDate'].errors?.['required']">A due date is required.</div>
+              <div *ngIf="f['dueDate'].errors?.['pastDate']">Due date cannot be in the past.</div>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label for="invoiceUrl" class="form-label">Invoice URL/Link</label>
+            <input type="url" id="invoiceUrl" formControlName="invoiceUrl" class="form-control" placeholder="https://example.com/invoice.pdf"
+                   [ngClass]="{ 'is-invalid': f['invoiceUrl'].touched && f['invoiceUrl'].errors }">
+            <div *ngIf="f['invoiceUrl'].touched && f['invoiceUrl'].errors" class="invalid-feedback">
+              An invoice URL is required.
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="serviceDescription" class="form-label">Service/Product Description</label>
+            <textarea id="serviceDescription" formControlName="serviceDescription" class="form-control" rows="3"
+                      [ngClass]="{ 'is-invalid': f['serviceDescription'].touched && f['serviceDescription'].errors }"></textarea>
+            <div *ngIf="f['serviceDescription'].touched && f['serviceDescription'].errors" class="invalid-feedback">
+              A description of at least 10 characters is required.
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary" [disabled]="isSubmitting || paymentForm.invalid">
+              <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+              Submit Request
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+<div class="row justify-content-center mt-5">
+  <div class="col-md-8 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        
+       
+        <div *ngIf="isLoadingToken" class="text-center">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Verifying your email...</p>
+        </div>
+
+       
+        <div *ngIf="!isLoadingToken">
+            <h3 class="card-title text-center mb-2">KYC Document Upload</h3>
+            <p *ngIf="isTokenValid" class="text-center text-muted mb-4">
+              Complete this final step to activate your organization.
+            </p>
+            
+            <div *ngIf="message" class="alert" 
+                 [ngClass]="{'alert-success': messageType === 'success', 
+                             'alert-danger': messageType === 'danger', 
+                             'alert-info': messageType === 'info'}">
+              {{ message }}
+            </div>
+
+           
+            <form *ngIf="isTokenValid" [formGroup]="kycForm" (ngSubmit)="onSubmit()">
+              
+             
+              <div class="mb-3">
+                <label for="email" class="form-label">Admin Email</label>
+                <input type="email" id="email" formControlName="email" class="form-control"
+                       [ngClass]="{ 'is-invalid': (f['email'].touched || f['email'].dirty) && f['email'].errors }">
+                <div *ngIf="(f['email'].touched || f['email'].dirty) && f['email'].errors" class="invalid-feedback">
+                  <div *ngIf="f['email'].errors?.['required']">Email is required.</div>
+                  <div *ngIf="f['email'].errors?.['email']">Must be a valid email.</div>
+                </div>
+              </div>
+
+         
+              <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" formControlName="password" class="form-control"
+                       [ngClass]="{ 'is-invalid': (f['password'].touched || f['password'].dirty) && f['password'].errors }">
+                <div *ngIf="(f['password'].touched || f['password'].dirty) && f['password'].errors" class="invalid-feedback">
+                  <div *ngIf="f['password'].errors?.['required']">Password is required.</div>
+                  <div *ngIf="f['password'].errors?.['minlength']">Password must be at least 6 characters.</div>
+                </div>
+              </div>
+              
+            
+              <div class="mb-3">
+                <label for="kycFile" class="form-label">KYC Document (PDF Only)</label>
+                <input type="file" id="kycFile" (change)="onFileChange($event)" class="form-control" 
+                       [ngClass]="{ 'is-invalid': (f['kycFile'].touched || f['kycFile'].dirty) && f['kycFile'].errors }" 
+                       accept=".pdf">
+                <div *ngIf="(f['kycFile'].touched || f['kycFile'].dirty) && f['kycFile'].errors" class="invalid-feedback">
+                    KYC file is required.
+                </div>
+              </div>
+
+            
+              <div class="d-grid">
+                <button class="btn btn-primary" [disabled]="loading || kycForm.invalid">
+                  <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+                  Upload and Finish
+                </button>
+              </div>
+            </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

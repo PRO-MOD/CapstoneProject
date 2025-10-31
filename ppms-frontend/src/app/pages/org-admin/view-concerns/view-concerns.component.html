@@ -1,0 +1,86 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Employee Concerns</h2>
+    <button class="btn btn-secondary" (click)="loadConcerns()" [disabled]="isLoading || isProcessing">
+      <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+      Refresh
+    </button>
+  </div>
+
+ 
+  <div *ngIf="message" class="alert"
+       [ngClass]="{
+         'alert-success': messageType === 'success',
+         'alert-danger': messageType === 'danger',
+         'alert-warning': messageType === 'warning'
+       }">
+    {{ message }}
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="card-title mb-0">Concern Log</h5>
+        <div class="btn-group btn-group-sm">
+          <button type="button" class="btn"
+                  [ngClass]="filterStatus === 'RAISED' ? 'btn-primary' : 'btn-outline-primary'"
+                  (click)="filterStatus = 'RAISED'">Open</button>
+          <button type="button" class="btn"
+                  [ngClass]="filterStatus === 'RESOLVED' ? 'btn-primary' : 'btn-outline-primary'"
+                  (click)="filterStatus = 'RESOLVED'">Resolved</button>
+          <button type="button" class="btn"
+                  [ngClass]="filterStatus === 'ALL' ? 'btn-primary' : 'btn-outline-primary'"
+                  (click)="filterStatus = 'ALL'">All</button>
+        </div>
+      </div>
+
+    
+      <div *ngIf="isLoading" class="text-center py-4">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="text-muted mt-2">Fetching latest concerns...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!isLoading && filteredConcerns.length === 0" class="alert alert-info">
+        No concerns found matching the selected filter.
+      </div>
+
+      <!-- Table -->
+   <div *ngIf="!isLoading && filteredConcerns.length > 0" class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <!-- <th>ID</th> -->
+              <th>Employee</th>
+              <th>Date Raised</th>
+              <th>Message</th>
+              <th>Status</th>
+              <th>Resolution Details</th> <!-- NEW COLUMN -->
+              <th class="text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let concern of filteredConcerns">
+              <!-- <td>#{{ concern.concernId }}</td> -->
+              <td>{{ concern.employeeName }}<br><small class="text-muted">{{ concern.employeeEmail }}</small></td>
+              <td>{{ concern.createdAt | date:'medium' }}</td>
+              <td style="max-width: 250px;">{{ concern.concernMessage }}</td>
+              <td><span [class]="getStatusClass(concern.status)">{{ concern.status | titlecase }}</span></td>
+              <td>{{ concern.resolutionDetails || 'N/A' }}</td> <!-- NEW COLUMN DATA -->
+              <td class="text-center">
+                <!-- UPDATED ACTIONS -->
+                <ng-container *ngIf="concern.status === 'RAISED'">
+                  <button class="btn btn-sm btn-success me-2" (click)="updateStatus(concern.concernId, 'RESOLVED')">Resolve</button>
+                  <button class="btn btn-sm btn-danger" (click)="updateStatus(concern.concernId, 'REJECTED')">Reject</button>
+                </ng-container>
+                <span *ngIf="concern.status !== 'RAISED'" class="text-muted fst-italic">Closed</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

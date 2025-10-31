@@ -1,0 +1,48 @@
+<div class="container py-4">
+  <h2 class="mb-4">My Payment History</h2>
+
+  <div *ngIf="message && !isLoading" class="alert alert-info">
+    {{ message }}
+  </div>
+
+  <div *ngIf="isLoading" class="text-center">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+  
+  <div *ngIf="!isLoading && payments.length === 0" class="alert alert-info">
+    You have no payment requests at this time.
+  </div>
+
+  <div *ngIf="!isLoading && payments.length > 0" class="card shadow-sm">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <!-- <th>Payment ID</th> -->
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Due Date</th>
+              <th>Payment Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let payment of payments">
+              <!-- <td>#{{ payment.vendorPaymentId }}</td> -->
+              <td>{{ payment.serviceDescription }}</td>
+              <td><strong>{{ payment.amount | currency:'INR' }}</strong></td>
+              <td>{{ payment.dueDate | date:'mediumDate' }}</td>
+              <td>{{ payment.paymentDate ? (payment.paymentDate | date:'mediumDate') : 'N/A' }}</td>
+              <td>
+                <span [class]="getStatusClass(payment.status)">{{ getStatusText(payment.status) | titlecase }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

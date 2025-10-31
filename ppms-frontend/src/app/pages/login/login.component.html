@@ -1,0 +1,49 @@
+<div class="row justify-content-center mt-5">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h3 class="card-title text-center mb-4">Login to Your Account</h3>
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+          
+          <div class="mb-3">
+            <label for="email" class="form-label">Email address</label>
+            <input type="email" id="email" formControlName="email" class="form-control" 
+                   [ngClass]="{ 'is-invalid': submitted && f['email'].errors }">
+            <div *ngIf="submitted && f['email'].errors" class="invalid-feedback">
+              <div *ngIf="f['email'].errors['required']">Email is required</div>
+              <div *ngIf="f['email'].errors['email']">Email is invalid</div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" id="password" formControlName="password" class="form-control"
+                   [ngClass]="{ 'is-invalid': submitted && f['password'].errors }">
+            <div *ngIf="submitted && f['password'].errors" class="invalid-feedback">
+              <div *ngIf="f['password'].errors['required']">Password is required</div>
+            </div>
+          </div>
+
+          <div class="mb-3 d-flex justify-content-center">
+            <ngx-recaptcha2 [siteKey]="recaptchaSiteKey" formControlName="recaptcha"></ngx-recaptcha2>
+            <div *ngIf="submitted && f['recaptcha'].errors" class="text-danger small mt-1 w-100 text-center">
+                <div *ngIf="f['recaptcha'].errors['required']">reCAPTCHA is required</div>
+            </div>
+          </div>
+
+          <div *ngIf="error" class="alert alert-danger mt-3">{{ error }}</div>
+
+          <div class="d-grid">
+            <button class="btn btn-primary" [disabled]="loading">
+              <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+              Login
+            </button>
+          </div>
+        </form>
+        <div class="text-center mt-3">
+          <p>Don't have an organization account? <a routerLink="/register">Register here</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

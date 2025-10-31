@@ -1,0 +1,42 @@
+<div class="container py-4">
+  <h2 class="mb-4">My Payslips</h2>
+
+  <div *ngIf="message && !isLoading" class="alert alert-info">
+    {{ message }}
+  </div>
+
+  <div *ngIf="isLoading" class="text-center">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && payslips.length > 0" class="card shadow-sm">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Year</th>
+              <th>Net Salary</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let payslip of payslips">
+              <td>{{ getMonthName(payslip.month) }}</td>
+              <td>{{ getYearFromPayslip(payslip) }}</td>
+              <td><strong>{{ payslip.netSalary | currency:'INR' }}</strong></td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-primary" (click)="downloadPdf(payslip)">
+                  Download PDF
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
